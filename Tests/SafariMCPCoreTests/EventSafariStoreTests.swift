@@ -307,7 +307,7 @@ struct EventSafariStoreTests {
 
         connection.answer("count \(path)", .integer(2))
         let error = await toolError { _ = try await store.createTab(windowID: 101, url: nil) }
-        #expect(error == .didNotSettle(action: "A new tab was requested.", seconds: 0))
+        #expect(error == .didNotSettle(action: "A new tab was requested.", seconds: 3))
         #expect(error?.message.contains("no state is claimed") == true)
     }
 
@@ -329,7 +329,7 @@ struct EventSafariStoreTests {
 
         connection.answer(all, .list([.integer(101)]))
         let error = await toolError { _ = try await Invented.store(connection).createDocument(url: nil) }
-        #expect(error == .didNotSettle(action: "A new window was requested.", seconds: 0))
+        #expect(error == .didNotSettle(action: "A new window was requested.", seconds: 3))
     }
 
     @Test("Navigation sets the tab's URL, and is reported only once Safari shows the new one")
@@ -346,7 +346,7 @@ struct EventSafariStoreTests {
 
         connection.answer("get \(path).pURL", .text(Invented.first.tabs[0].url))
         let error = await toolError { _ = try await store.updateTab(id, url: "https://example.com/slow") }
-        #expect(error == .didNotSettle(action: "Navigation was requested.", seconds: 0))
+        #expect(error == .didNotSettle(action: "Navigation was requested.", seconds: 3))
     }
 
     @Test("Closing a tab names it first, closes without saving and sends nothing else")
