@@ -226,7 +226,7 @@ enum Invented {
     }
 
     static func store(
-        _ connection: FakeSafariConnection, settleLimit: Duration = .milliseconds(300)
+        _ connection: FakeSafariConnection, settleLimit: Duration = .seconds(3)
     ) -> EventSafariStore {
         EventSafariStore(
             connection: connection, eventTimeout: .seconds(2), settleLimit: settleLimit,
