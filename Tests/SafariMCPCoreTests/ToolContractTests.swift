@@ -158,10 +158,10 @@ struct ToolContractTests {
         let tools = SafariTools(store: store, calendar: Fixtures.calendar)
         let handler = SafariMCPServer.handler(tools: tools) { line in lines.withLock { $0.append(line) } }
         let ran = """
-            {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"safari_do_javascript","arguments":{"tab":"\(Self.articleTab)","expected_name":"Tide tables for August","script":"SECRET-SCRIPT","confirm":true}}}
+            {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"safari_do_javascript","arguments":{"tab":"\(Self.articleTab)","expected_name":"Tide tables for August","script":"SECRET-SCRIPT","confirm":true}}}
             """
         let searched = """
-            {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"safari_search_the_web","arguments":{"query":"SECRET-QUERY"}}}
+            {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"safari_search_the_web","arguments":{"query":"SECRET-QUERY"}}}
             """
         _ = await handler.respond(to: ran)
         _ = await handler.respond(to: searched)
