@@ -96,7 +96,7 @@ struct EventToolsTests {
         let tools = SafariTools(store: store, calendar: Fixtures.calendar, deadline: .milliseconds(100))
         let result = await tools.handle(
             .init(
-                name: ToolCatalog.emailContentsName,
+                name: ToolCatalog.sendTabContentsName,
                 arguments: [
                     "tab": .string(Fixtures.articleID.text), "expected_name": .string(Fixtures.articleName),
                     "confirm": .bool(true),

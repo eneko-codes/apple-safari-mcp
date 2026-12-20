@@ -4,7 +4,7 @@
   "display_name": "Safari",
   "version": "1.0.0",
   "description": "Read and control the windows and tabs open in Safari through its scripting dictionary",
-  "long_description": "A local MCP server written in Swift that gives Claude access to the windows and tabs open in Safari on this Mac, through Safari's scripting dictionary and nothing else.\n\nNames are the dictionary's own: window id, name, index, bounds, currentTab; tab name, URL, index, visible; and the commands do JavaScript, search the web, email contents, show bookmarks, add reading list item and print. A window is named by the title of its current tab, a tab by its page title and address. A tab id reads window-1234/tab-3/example.com (window id, position, host of the page) and is refused when the page there is on another host.\n\nsafari_get_tab_text returns the rendered text of a tab you already have open. No network fetch: whatever Safari loaded is what Claude reads, so a page behind a login or a paywall is readable.\n\nClosing a tab or a window, running a script, navigating a tab, emailing a tab and printing take expected_name, the name the caller believes the object has, and are refused with both names when it differs. Closing, running a script and emailing a tab also need confirm=true, and so does printing without the dialog or to a fax number. safari_do_javascript runs code inside a tab you name, exactly as the page's own script could, and needs Safari's \"Allow JavaScript from Apple Events\" setting. Every tool that takes an address accepts only http and https; safari_do_javascript is not bound by that. Opening an address sends a request to it, and that is ordinary browsing here: no confirm.\n\nSafari's dictionary cannot read bookmarks, history or the Reading List, so this server does not. It reads no file of Safari's.\n\nSafari must be running. The permission appears under System Settings → Privacy & Security → Automation. Every call is logged to ~/Library/Logs/codes.eneko.mcp/ with the tool, the effect and the name of what it touched, never a script, a search text or a result.\n\nEvery result is bounded. Rows come one page at a time and a long page one window at a time; when a result does not hold everything, its first lines say how much there is and the exact arguments that return the rest. A call that has not finished after 60 seconds is abandoned and answered with an error that says so.\n\nNot affiliated with or endorsed by Apple Inc.",
+  "long_description": "A local MCP server written in Swift that gives Claude access to the windows and tabs open in Safari on this Mac, through Safari's scripting dictionary and nothing else.\n\nNames are the dictionary's own: window id, name, index, bounds, currentTab; tab name, URL, index, visible; and the commands do JavaScript, search the web, email contents, show bookmarks, add reading list item and print. A window is named by the title of its current tab, a tab by its page title and address. A tab id reads window-1234/tab-3/example.com (window id, position, host of the page) and is refused when the page there is on another host.\n\nsafari_get_tab_text returns the rendered text of a tab you already have open. No network fetch: whatever Safari loaded is what Claude reads, so a page behind a login or a paywall is readable.\n\nClosing a tab or a window, running a script, navigating a tab, sending a tab's contents by email and printing take expected_name, the name the caller believes the object has, and are refused with both names when it differs. Closing, running a script and sending a tab's contents also need confirm=true, and so does printing without the dialog or to a fax number. safari_run_javascript runs code inside a tab you name, exactly as the page's own script could, and needs Safari's \"Allow JavaScript from Apple Events\" setting. Every tool that takes an address accepts only http and https; safari_run_javascript is not bound by that. Opening an address sends a request to it, and that is ordinary browsing here: no confirm.\n\nSafari's dictionary cannot read bookmarks, history or the Reading List, so this server does not. It reads no file of Safari's.\n\nSafari must be running. The permission appears under System Settings → Privacy & Security → Automation. Every call is logged to ~/Library/Logs/codes.eneko.mcp/ with the tool, the effect and the name of what it touched, never a script, a search text or a result.\n\nEvery result is bounded. Rows come one page at a time and a long page one window at a time; when a result does not hold everything, its first lines say how much there is and the exact arguments that return the rest. A call that has not finished after 60 seconds is abandoned and answered with an error that says so.\n\nNot affiliated with or endorsed by Apple Inc.",
   "author": {
     "name": "eneko-codes",
     "url": "https://github.com/eneko-codes"
@@ -36,71 +36,71 @@
   "tools": [
     {
       "name": "safari_status",
-      "description": "Reports whether Safari is installed and running and whether this server may control it, and the application's name, version and frontmost. Opens no page and reads no tab."
+      "description": "Checks whether Safari is installed, running and controllable, and reports its name and version."
     },
     {
       "name": "safari_list_windows",
-      "description": "Lists the browser windows, frontmost first, each named by the title of its current tab, with bounds, state and current tab, a page at a time."
+      "description": "Lists Safari's browser windows."
     },
     {
       "name": "safari_update_window",
-      "description": "Sets a window's bounds, position in front-to-back order, minimized, visible or zoomed state, or the tab it shows, and returns the window as Safari reports it."
+      "description": "Sets the bounds, front-to-back position, minimized, visible or zoomed state, or shown tab of one window."
     },
     {
       "name": "safari_close_window",
-      "description": "Closes a window and every tab in it, without saving. Requires expected_name, the window's present name, and confirm=true."
+      "description": "Closes one window and every tab in it."
     },
     {
       "name": "safari_list_tabs",
-      "description": "Lists the open tabs a page at a time with window, position, page title, address, visible and the tab id (window id, position, host) the other tools take."
+      "description": "Lists the tabs open in Safari."
     },
     {
       "name": "safari_get_tab_text",
-      "description": "Returns the rendered text of a tab already open in Safari, as the person sees it, one window of characters per call."
+      "description": "Reads the rendered text of one open tab, as the person sees it."
     },
     {
       "name": "safari_get_tab_source",
-      "description": "Returns the raw HTML of a tab already open in Safari, one window of characters per call."
+      "description": "Reads the raw HTML of one open tab."
     },
     {
       "name": "safari_create_tab",
-      "description": "Makes a new tab in a window, optionally loading an http or https address, and returns it."
+      "description": "Makes a new tab at the end of a window, optionally loading an address."
     },
     {
       "name": "safari_create_document",
-      "description": "Makes a new Safari window, optionally loading an http or https address, and returns it."
+      "description": "Makes a new Safari window with one tab, optionally loading an address."
     },
     {
       "name": "safari_update_tab",
-      "description": "Navigates an open tab to an http or https address and names the page it leaves. Requires expected_name, the tab's present name."
+      "description": "Sets the address of one open tab, making it navigate there and leave the page it showed."
     },
     {
       "name": "safari_close_tab",
-      "description": "Closes one open tab. Requires expected_name, the tab's present name, and confirm=true."
+      "description": "Closes one open tab."
     },
     {
-      "name": "safari_do_javascript",
-      "description": "Runs JavaScript inside a tab already open in Safari and returns what it evaluated to, with the tab it ran in. Requires expected_name, the tab's present name, and confirm=true, and needs Safari's Allow JavaScript from Apple Events setting."
+      "name": "safari_run_javascript",
+      "description": "Runs JavaScript inside one open tab, in the session that tab holds."
     },
     {
       "name": "safari_search_the_web",
-      "description": "Searches the web with Safari's current search provider. With a tab, the results replace its page and expected_name is required."
+      "description": "Searches the web with Safari's search provider, optionally in a named tab."
     },
     {
-      "name": "safari_email_contents",
-      "description": "Hands the contents of an open tab to Mail; Mail's own behaviour then sends them or keeps a draft. Requires expected_name, the tab's present name, and confirm=true."
+      "name": "safari_send_tab_contents",
+      "description": "Hands the contents of one open tab to Mail, which may send them as an email."
     },
     {
       "name": "safari_show_bookmarks",
-      "description": "Opens Safari's bookmarks view on the person's screen. Returns no data."
+      "description": "Opens Safari's bookmarks view on the person's screen."
     },
     {
       "name": "safari_add_reading_list_item",
-      "description": "Saves an http or https address to Safari's Reading List, optionally with a title and preview text."
+      "description": "Saves an address to Safari's Reading List, optionally with a title and preview text."
     },
     {
       "name": "safari_print_document",
-      "description": "Prints the page a window shows, with Safari's print dialog by default. Requires expected_name, the window's present name; printing without the dialog or to a fax number also requires confirm=true."
+      "description": "Prints the page one window shows, through the print dialog or straight to a printer."
     }
   ],
   "compatibility": {

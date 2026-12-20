@@ -26,4 +26,4 @@ Safari exposes no framework for its tabs, so they are Apple events built and sen
 
 ## Limits
 
-Sizes are constants in `ToolCatalog`, and the schemas, descriptions and instructions quote them by interpolation. `ToolCatalog.eventTimeoutSeconds` is Safari's own wait for one Apple event and `ToolCatalog.callDeadline` is the whole call's. A script's result cannot be read twice, so `safari_do_javascript` cuts it with the standard's sentence for that and has no offset.
+Sizes are constants in `ToolCatalog`, and the schemas quote them by interpolation. `ToolCatalog.eventTimeoutSeconds` is Safari's own wait for one Apple event and `ToolCatalog.callDeadline` is the whole call's. A script's result cannot be read twice, so `safari_run_javascript` cuts it with the standard's sentence for that and has no offset.

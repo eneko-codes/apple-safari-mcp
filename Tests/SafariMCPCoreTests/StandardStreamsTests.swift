@@ -60,12 +60,12 @@ struct StandardStreamsTests {
         let served = serve(pipe, into: sink)
 
         let writer = pipe.fileHandleForWriting
-        try writer.write(contentsOf: Data((#"{"jsonrpc":"2.0","id":1,"method":"ping"}"# + "\n").utf8))
+        try writer.write(contentsOf: Data((#"{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"# + "\n").utf8))
         try writer.write(contentsOf: Data(#"{"jsonrpc":"2.0","id":2,"#.utf8))
         try await Task.sleep(for: .milliseconds(50))
         try writer.write(
             contentsOf: Data(
-                (#""method":"ping"}"# + "\n\n" + #"{"jsonrpc":"2.0","id":3,"method":"ping"}"# + "\n").utf8))
+                (#""method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"# + "\n\n" + #"{"jsonrpc":"2.0","id":3,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"# + "\n").utf8))
         try writer.close()
         await served.value
 
@@ -96,14 +96,14 @@ struct StandardStreamsTests {
         #expect(sink.lines.isEmpty)
     }
 
-    @Test("The whole server answers initialize over a pipe")
+    @Test("The whole server answers server/discover over a pipe")
     func serverAnswersOverPipe() async throws {
         let pipe = Pipe()
         let sink = Sink()
         let served = serve(pipe, into: sink)
 
         let request = """
-            {"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}
+            {"jsonrpc":"2.0","id":0,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
             """
         try pipe.fileHandleForWriting.write(contentsOf: Data((request + "\n").utf8))
         try pipe.fileHandleForWriting.close()
@@ -113,7 +113,8 @@ struct StandardStreamsTests {
         let line = try #require(sink.lines.first)
         let reply = try #require(try JSONDecoder().decode(Value.self, from: Data(line.utf8)).objectValue)
         #expect(reply["id"] == 0)
-        let serverInfo = try #require(reply["result"]?.objectValue?["serverInfo"]?.objectValue)
+        let serverInfo = try #require(
+            reply["result"]?.objectValue?["_meta"]?.objectValue?["io.modelcontextprotocol/serverInfo"]?.objectValue)
         #expect(serverInfo["name"]?.stringValue == SafariMCPServer.name)
         #expect(serverInfo["version"]?.stringValue == SafariMCPServer.version)
     }

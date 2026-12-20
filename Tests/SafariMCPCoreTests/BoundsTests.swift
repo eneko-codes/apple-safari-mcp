@@ -23,9 +23,9 @@ struct BoundsTests {
         return FakeSafariStore(windows: windows)
     }
 
-    @Test("The descriptions and the instructions fit the standard")
+    @Test("The descriptions fit the standard")
     func textsFit() {
-        #expect(ToolStandard.overlongTexts(instructions: SafariMCPServer.instructions, catalog: ToolCatalog.all()).isEmpty)
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 
     @Test("A limit outside its range is moved and announced, one past each end")

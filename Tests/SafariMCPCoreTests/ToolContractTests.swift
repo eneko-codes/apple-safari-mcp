@@ -21,18 +21,19 @@ struct ToolContractTests {
             #expect((tool.effect == .delete) == tool.name.contains("close"), "\(tool.name)")
         }
         #expect(ToolCatalog.doJavaScript.effect == .run)
-        #expect(ToolCatalog.emailContents.effect == .send && ToolCatalog.printDocument.effect == .send)
+        #expect(ToolCatalog.sendTabContents.effect == .send && ToolCatalog.printDocument.effect == .run)
+        #expect(ToolCatalog.sendTabContentsName.split(separator: "_").contains("send"))
     }
 
     @Test("Closing, running, emailing, printing and navigating require the name the caller believes the object has")
     func namesAndConfirmation() {
         let named: Set = [
             ToolCatalog.windowCloseName, ToolCatalog.tabCloseName, ToolCatalog.doJavaScriptName,
-            ToolCatalog.emailContentsName, ToolCatalog.printDocumentName, ToolCatalog.tabUpdateName,
+            ToolCatalog.sendTabContentsName, ToolCatalog.printDocumentName, ToolCatalog.tabUpdateName,
         ]
         let confirmed: Set = [
             ToolCatalog.windowCloseName, ToolCatalog.tabCloseName, ToolCatalog.doJavaScriptName,
-            ToolCatalog.emailContentsName,
+            ToolCatalog.sendTabContentsName,
         ]
         for tool in ToolCatalog.all() {
             #expect(required(tool).contains("expected_name") == named.contains(tool.name), "\(tool.name)")
@@ -75,7 +76,7 @@ struct ToolContractTests {
             arguments: ["tab": .string(articleTab), "expected_name": "Other", "script": "1", "confirm": true],
             present: "Tide tables for August"),
         Refusal(
-            tool: ToolCatalog.emailContentsName,
+            tool: ToolCatalog.sendTabContentsName,
             arguments: ["tab": .string(articleTab), "expected_name": "Other", "confirm": true],
             present: "Tide tables for August"),
         Refusal(
@@ -158,15 +159,15 @@ struct ToolContractTests {
         let tools = SafariTools(store: store, calendar: Fixtures.calendar)
         let handler = SafariMCPServer.handler(tools: tools) { line in lines.withLock { $0.append(line) } }
         let ran = """
-            {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"safari_do_javascript","arguments":{"tab":"\(Self.articleTab)","expected_name":"Tide tables for August","script":"SECRET-SCRIPT","confirm":true}}}
+            {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"safari_run_javascript","arguments":{"tab":"\(Self.articleTab)","expected_name":"Tide tables for August","script":"SECRET-SCRIPT","confirm":true}}}
             """
         let searched = """
-            {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"safari_search_the_web","arguments":{"query":"SECRET-QUERY"}}}
+            {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"safari_search_the_web","arguments":{"query":"SECRET-QUERY"}}}
             """
         _ = await handler.respond(to: ran)
         _ = await handler.respond(to: searched)
         let written = lines.withLock { $0 }.joined(separator: "\n")
-        #expect(written.contains("\"tool\":\"safari_do_javascript\"") && written.contains("\"phase\":\"begin\""))
+        #expect(written.contains("\"tool\":\"safari_run_javascript\"") && written.contains("\"phase\":\"begin\""))
         #expect(written.contains("Tide tables for August") && written.contains("window-101/tab-1/example.com"))
         #expect(written.contains("\"effect\":\"run\"") && written.contains("\"object\":\"tab\""))
         #expect(!written.contains("SECRET-SCRIPT") && !written.contains("SECRET-RESULT") && !written.contains("SECRET-QUERY"))
