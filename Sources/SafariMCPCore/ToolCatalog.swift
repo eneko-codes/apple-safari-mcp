@@ -13,7 +13,7 @@ public enum ToolCatalog {
     public static let documentCreateName = "safari_create_document"
     public static let tabUpdateName = "safari_update_tab"
     public static let tabCloseName = "safari_close_tab"
-    public static let doJavaScriptName = "safari_do_javascript"
+    public static let doJavaScriptName = "safari_run_javascript"
     public static let searchTheWebName = "safari_search_the_web"
     public static let emailContentsName = "safari_email_contents"
     public static let showBookmarksName = "safari_show_bookmarks"

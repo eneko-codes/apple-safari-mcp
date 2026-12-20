@@ -27,14 +27,14 @@ What may be used is decided by the permission switch of each tool in Claude's se
 | `safari_create_document` | Makes a new window, optionally loading an http or https address. |
 | `safari_update_tab` | Navigates an open tab to an http or https address and names the page it leaves. Requires `expected_name`. |
 | `safari_close_tab` | Closes one open tab. Requires `expected_name` and `confirm=true`. |
-| `safari_do_javascript` | Runs JavaScript inside a tab already open and returns what it evaluated to, with the tab it ran in. Requires `expected_name` and `confirm=true`. |
+| `safari_run_javascript` | Runs JavaScript inside a tab already open and returns what it evaluated to, with the tab it ran in. Requires `expected_name` and `confirm=true`. |
 | `safari_search_the_web` | Searches the web with Safari's search provider. With a tab, the results replace that tab's page and `expected_name` is required. |
 | `safari_email_contents` | Hands the contents of an open tab to Mail. Requires `expected_name` and `confirm=true`. |
 | `safari_show_bookmarks` | Opens Safari's bookmarks view on the person's screen. Returns no data. |
 | `safari_add_reading_list_item` | Saves an http or https address to the Reading List, optionally with a title and preview text. |
 | `safari_print_document` | Prints the page a window shows, with Safari's print dialog by default. Requires `expected_name`; printing without the dialog or to a fax number also requires `confirm=true`. |
 
-Opening an address, in a new tab, a new window, a navigation, a search or the Reading List, sends a request to it and can carry data in the address. That is ordinary browsing and asks for no `confirm`: the tools declare themselves open-world, name the address in the receipt, and every call is logged. Every tool that takes an address accepts only `http` and `https` and refuses anything else, `javascript:` (which would be `do JavaScript` by another route) and `file:` included; write `http://localhost:3000`, not `localhost:3000`. `safari_do_javascript` is not bound by this limit.
+Opening an address, in a new tab, a new window, a navigation, a search or the Reading List, sends a request to it and can carry data in the address. That is ordinary browsing and asks for no `confirm`: the tools declare themselves open-world, name the address in the receipt, and every call is logged. Every tool that takes an address accepts only `http` and `https` and refuses anything else, `javascript:` (which would be `do JavaScript` by another route) and `file:` included; write `http://localhost:3000`, not `localhost:3000`. `safari_run_javascript` is not bound by this limit.
 
 ## What it reaches
 
@@ -42,7 +42,7 @@ The server runs inside the App Sandbox with the entitlements in `Resources/entit
 
 macOS asks once, the first time a tool sends Safari an Apple event, whether the server may control Safari. The answer is under System Settings → Privacy & Security → Automation → `apple-safari-mcp` → Safari. `safari_status` never raises the dialog.
 
-`safari_do_javascript` also needs Safari's own setting "Allow JavaScript from Apple Events", which Safari shows in its Develop menu (Safari → Settings → Advanced → "Show features for web developers"). This server cannot read or change that setting.
+`safari_run_javascript` also needs Safari's own setting "Allow JavaScript from Apple Events", which Safari shows in its Develop menu (Safari → Settings → Advanced → "Show features for web developers"). This server cannot read or change that setting.
 
 ## Log
 

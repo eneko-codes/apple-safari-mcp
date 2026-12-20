@@ -158,7 +158,7 @@ struct ToolContractTests {
         let tools = SafariTools(store: store, calendar: Fixtures.calendar)
         let handler = SafariMCPServer.handler(tools: tools) { line in lines.withLock { $0.append(line) } }
         let ran = """
-            {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"safari_do_javascript","arguments":{"tab":"\(Self.articleTab)","expected_name":"Tide tables for August","script":"SECRET-SCRIPT","confirm":true}}}
+            {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"safari_run_javascript","arguments":{"tab":"\(Self.articleTab)","expected_name":"Tide tables for August","script":"SECRET-SCRIPT","confirm":true}}}
             """
         let searched = """
             {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}},"name":"safari_search_the_web","arguments":{"query":"SECRET-QUERY"}}}
@@ -166,7 +166,7 @@ struct ToolContractTests {
         _ = await handler.respond(to: ran)
         _ = await handler.respond(to: searched)
         let written = lines.withLock { $0 }.joined(separator: "\n")
-        #expect(written.contains("\"tool\":\"safari_do_javascript\"") && written.contains("\"phase\":\"begin\""))
+        #expect(written.contains("\"tool\":\"safari_run_javascript\"") && written.contains("\"phase\":\"begin\""))
         #expect(written.contains("Tide tables for August") && written.contains("window-101/tab-1/example.com"))
         #expect(written.contains("\"effect\":\"run\"") && written.contains("\"object\":\"tab\""))
         #expect(!written.contains("SECRET-SCRIPT") && !written.contains("SECRET-RESULT") && !written.contains("SECRET-QUERY"))

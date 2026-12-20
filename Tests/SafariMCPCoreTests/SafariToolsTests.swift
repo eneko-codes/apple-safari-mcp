@@ -40,7 +40,7 @@ struct SafariToolsTests {
     @Test("No tool reads bookmarks or history, and no hidden command is exposed")
     func removedAndHiddenSurface() {
         let names = ToolCatalog.all().map(\.name)
-        for removed in ["safari_list_bookmarks", "safari_search_history", "safari_run_javascript", "safari_open_url"] {
+        for removed in ["safari_list_bookmarks", "safari_search_history", "safari_open_url"] {
             #expect(!names.contains(removed))
         }
         let text = (names + ToolCatalog.all().compactMap(\.description)).joined(separator: " ")

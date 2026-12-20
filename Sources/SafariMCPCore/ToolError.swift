@@ -139,7 +139,7 @@ public enum ToolError: Error, Equatable {
                 Argument '\(argument)' is a javascript: URL, which this server never passes to Safari.
 
                 A javascript: URL is the do JavaScript command reached by another route: it \
-                runs inside whatever page is loaded. safari_do_javascript is the one tool that \
+                runs inside whatever page is loaded. safari_run_javascript is the one tool that \
                 runs a script, in a tab it names and with confirm=true. Only http and https URLs \
                 are accepted.
                 """
