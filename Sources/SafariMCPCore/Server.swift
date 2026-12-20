@@ -3,7 +3,7 @@ import Foundation
 public enum SafariMCPServer {
 
     public static let name = "apple-safari-mcp"
-    public static let version = "2.0.0"
+    public static let version = "2.0.1"
 
     public static func run(store: any SafariStore = EventSafariStore()) async {
         Diagnostics.started(version: version)
