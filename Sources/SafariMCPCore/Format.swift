@@ -192,7 +192,9 @@ public struct Format: Sendable {
                     ? fields.cutForGoodNotices() : fields.clippedNotices(tool: ToolCatalog.tabTextName)))
     }
 
-    public func windowReceipt(_ done: String, _ window: WindowRecord, notApplied: [String] = [], permanent: Bool = false) -> String {
+    public func windowReceipt(
+        _ done: String, _ window: WindowRecord, notApplied: [String] = [], notices: [String] = [], permanent: Bool = false
+    ) -> String {
         let fields = Fields()
         let body = value(window, fields: fields)
         let unapplied =
@@ -203,7 +205,7 @@ public struct Format: Sendable {
             ]
         return receipt(
             done, body,
-            notices: unapplied + (permanent ? fields.cutForGoodNotices() : fields.clippedNotices(tool: ToolCatalog.windowsListName)))
+            notices: notices + unapplied + (permanent ? fields.cutForGoodNotices() : fields.clippedNotices(tool: ToolCatalog.windowsListName)))
     }
 
     public func javascriptResult(
@@ -214,7 +216,8 @@ public struct Format: Sendable {
             let cut = total > size
             let shown = cut ? String(result.result.prefix(size)) : result.result
             let fields = Fields()
-            let note = (cut ? [Notice.cutForGood(limit: size, total: total)] : [])
+            let note = (result.result == EventSafariStore.noValue ? [Notice.noScriptValue] : [])
+                + (cut ? [Notice.cutForGood(limit: size, total: total)] : [])
                 + fields.clippedNotices(tool: ToolCatalog.tabTextName)
             let page: Value = [
                 "tab": .string(result.id.text),

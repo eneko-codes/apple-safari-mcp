@@ -194,9 +194,9 @@ public enum ToolError: Error, Equatable {
 
         case .confirmationRequired(.emailContents):
             return """
-                Emailing a tab requires confirm=true.
+                Sending a tab's contents requires confirm=true.
 
-                Safari hands the page to Mail to be sent, and nothing here can recall it. Show \
+                Safari hands the page to Mail, which may send it as an email in the person's name, and nothing here can recall it. Show \
                 the person which tab you mean, then call again with confirm=true.
                 """
 

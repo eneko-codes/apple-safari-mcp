@@ -72,7 +72,7 @@ struct SafariToolsTests {
         ]
         let destructive = [
             ToolCatalog.windowCloseName, ToolCatalog.tabUpdateName, ToolCatalog.tabCloseName,
-            ToolCatalog.doJavaScriptName, ToolCatalog.searchTheWebName, ToolCatalog.emailContentsName,
+            ToolCatalog.doJavaScriptName, ToolCatalog.searchTheWebName, ToolCatalog.sendTabContentsName,
             ToolCatalog.printDocumentName,
         ]
         for tool in ToolCatalog.all() {
@@ -102,6 +102,35 @@ struct SafariToolsTests {
         #expect(result.isError)
         #expect(result.text.contains("Safari is not running"))
         #expect(!store.anythingSent)
+    }
+
+    @Test("A tab or window made with an address says the page may still be loading and how to check it")
+    func loadingNotice() async {
+        let address = "https://example.com/next"
+        let notice = Notice.loading(requested: address)
+        let tab = await Self.call(ToolCatalog.tabCreateName, ["URL": .string(address)])
+        #expect(!tab.isError && tab.text.hasPrefix(notice) && notice.contains("safari_list_tabs"))
+        let window = await Self.call(ToolCatalog.documentCreateName, ["URL": .string(address)])
+        #expect(!window.isError && window.text.hasPrefix(notice))
+        let empty = await Self.call(ToolCatalog.tabCreateName, [:])
+        #expect(!empty.isError && !empty.text.contains("may still be loading"))
+        let navigated = await Self.call(
+            ToolCatalog.tabUpdateName,
+            ["tab": .string(articleTab), "expected_name": .string(articleName), "URL": .string(address)])
+        #expect(!navigated.isError && navigated.text.contains(notice))
+    }
+
+    @Test("A script that returned no value says why that can be, and how to return one")
+    func noScriptValue() async {
+        let store = FakeSafariStore()
+        let ran = await Self.call(
+            ToolCatalog.doJavaScriptName,
+            [
+                "tab": .string(articleTab), "expected_name": .string(articleName), "script": .string("return 1"),
+                "confirm": .bool(true),
+            ], store: store)
+        #expect(!ran.isError && ran.text.hasPrefix(Notice.noScriptValue))
+        #expect(Notice.noScriptValue.contains("return"))
     }
 
     @Test("Status reads the application when Safari is ready and only reports otherwise")
@@ -200,7 +229,7 @@ struct SafariToolsTests {
             ["tab": .string(articleTab), "expected_name": name, "script": .string("1+1")], store: store)
         #expect(script.isError && script.text.contains("confirm=true"))
         let email = await Self.call(
-            ToolCatalog.emailContentsName, ["tab": .string(articleTab), "expected_name": name], store: store)
+            ToolCatalog.sendTabContentsName, ["tab": .string(articleTab), "expected_name": name], store: store)
         #expect(email.isError && email.text.contains("confirm=true"))
         #expect(store.scriptsRun.isEmpty && store.emailed.isEmpty)
 
@@ -215,7 +244,7 @@ struct SafariToolsTests {
         #expect(!ran.text.contains("1+1"))
         #expect(ran.objects == [TouchedObject(name: articleName, identifier: articleTab)])
         let sent = await Self.call(
-            ToolCatalog.emailContentsName,
+            ToolCatalog.sendTabContentsName,
             ["tab": .string(articleTab), "expected_name": name, "confirm": .bool(true)], store: store)
         #expect(!sent.isError && store.emailed == [Fixtures.articleID])
         #expect(sent.text.contains("Tide tables for August"))
@@ -247,7 +276,7 @@ struct SafariToolsTests {
     func staleEmail() async {
         let store = FakeSafariStore()
         let result = await Self.call(
-            ToolCatalog.emailContentsName,
+            ToolCatalog.sendTabContentsName,
             ["tab": .string(stale), "expected_name": .string(articleName), "confirm": .bool(true)], store: store)
         #expect(result.isError && result.text.contains("no longer points at the page it was made for"))
         #expect(store.emailed.isEmpty)

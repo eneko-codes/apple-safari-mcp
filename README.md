@@ -29,10 +29,12 @@ What may be used is decided by the permission switch of each tool in Claude's se
 | `safari_close_tab` | Closes one open tab. Requires `expected_name` and `confirm=true`. |
 | `safari_run_javascript` | Runs JavaScript inside a tab already open and returns what it evaluated to, with the tab it ran in. Requires `expected_name` and `confirm=true`. |
 | `safari_search_the_web` | Searches the web with Safari's search provider. With a tab, the results replace that tab's page and `expected_name` is required. |
-| `safari_email_contents` | Hands the contents of an open tab to Mail. Requires `expected_name` and `confirm=true`. |
+| `safari_send_tab_contents` | Hands the contents of an open tab to Mail, which may send them as an email. Requires `expected_name` and `confirm=true`. |
 | `safari_show_bookmarks` | Opens Safari's bookmarks view on the person's screen. Returns no data. |
 | `safari_add_reading_list_item` | Saves an http or https address to the Reading List, optionally with a title and preview text. |
 | `safari_print_document` | Prints the page a window shows, with Safari's print dialog by default. Requires `expected_name`; printing without the dialog or to a fax number also requires `confirm=true`. |
+
+A tab or window made with an address, or navigated to one, reports the title and address Safari shows at that moment and says the page may still be loading, so the caller reads the tab again to check it is the page intended.
 
 Opening an address, in a new tab, a new window, a navigation, a search or the Reading List, sends a request to it and can carry data in the address. That is ordinary browsing and asks for no `confirm`: the tools declare themselves open-world, name the address in the receipt, and every call is logged. Every tool that takes an address accepts only `http` and `https` and refuses anything else, `javascript:` (which would be `do JavaScript` by another route) and `file:` included; write `http://localhost:3000`, not `localhost:3000`. `safari_run_javascript` is not bound by this limit.
 
@@ -73,7 +75,7 @@ The tests run against in-memory fakes with Safari closed and no permission grant
 - **Safari must already be running.** This server never launches it.
 - **A tab has no identifier of its own.** Its id is its window, its position and the host of its page, so two pages on one host cannot be told apart by the id alone: `expected_name` is what names the page. A tab that is still loading can change its host, which makes its id stale.
 - **Run against Safari 27.3**, in a window made for it with example pages: making a window and tabs, reading text and source, navigating, a web search, JavaScript that returns a value, nothing or fails, closing a tab and the window, and the refusal of a stale tab id and of a `javascript:` address.
-- **Not run against Safari:** the tab id made of the host, `expected_name` and the receipts that name the page, which are tested only against a fake; `safari_email_contents` (whether Mail sends or leaves a draft); `safari_print_document`; `safari_add_reading_list_item`; `safari_show_bookmarks`; `safari_search_the_web` without a tab (which page the results replace); the error Safari gives when "Allow JavaScript from Apple Events" is off; and the log written by the signed extension that Claude launches.
+- **Not run against Safari:** the tab id made of the host, `expected_name` and the receipts that name the page, which are tested only against a fake; `safari_send_tab_contents` (whether Mail sends or leaves a draft); `safari_print_document`; `safari_add_reading_list_item`; `safari_show_bookmarks`; `safari_search_the_web` without a tab (which page the results replace); the error Safari gives when "Allow JavaScript from Apple Events" is off; and the log written by the signed extension that Claude launches.
 - **A script that stops on an error looks like one that returns nothing.** Safari answers both with no value and no error number. To tell them apart, catch the error inside the script and return it.
 - **A window can refuse a change without an error.** Setting `zoomed` to false was accepted and read back unchanged; the result names the property.
 - **State read right after a command can be the previous one.** After making a tab or a window, navigating a tab or changing a window, Safari is read again for up to three seconds until it shows the expected state. When it never does, the result says that Safari still reported the earlier state and claims none.

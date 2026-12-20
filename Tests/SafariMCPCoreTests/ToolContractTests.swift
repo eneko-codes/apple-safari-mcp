@@ -21,18 +21,19 @@ struct ToolContractTests {
             #expect((tool.effect == .delete) == tool.name.contains("close"), "\(tool.name)")
         }
         #expect(ToolCatalog.doJavaScript.effect == .run)
-        #expect(ToolCatalog.emailContents.effect == .send && ToolCatalog.printDocument.effect == .send)
+        #expect(ToolCatalog.sendTabContents.effect == .send && ToolCatalog.printDocument.effect == .run)
+        #expect(ToolCatalog.sendTabContentsName.split(separator: "_").contains("send"))
     }
 
     @Test("Closing, running, emailing, printing and navigating require the name the caller believes the object has")
     func namesAndConfirmation() {
         let named: Set = [
             ToolCatalog.windowCloseName, ToolCatalog.tabCloseName, ToolCatalog.doJavaScriptName,
-            ToolCatalog.emailContentsName, ToolCatalog.printDocumentName, ToolCatalog.tabUpdateName,
+            ToolCatalog.sendTabContentsName, ToolCatalog.printDocumentName, ToolCatalog.tabUpdateName,
         ]
         let confirmed: Set = [
             ToolCatalog.windowCloseName, ToolCatalog.tabCloseName, ToolCatalog.doJavaScriptName,
-            ToolCatalog.emailContentsName,
+            ToolCatalog.sendTabContentsName,
         ]
         for tool in ToolCatalog.all() {
             #expect(required(tool).contains("expected_name") == named.contains(tool.name), "\(tool.name)")
@@ -75,7 +76,7 @@ struct ToolContractTests {
             arguments: ["tab": .string(articleTab), "expected_name": "Other", "script": "1", "confirm": true],
             present: "Tide tables for August"),
         Refusal(
-            tool: ToolCatalog.emailContentsName,
+            tool: ToolCatalog.sendTabContentsName,
             arguments: ["tab": .string(articleTab), "expected_name": "Other", "confirm": true],
             present: "Tide tables for August"),
         Refusal(

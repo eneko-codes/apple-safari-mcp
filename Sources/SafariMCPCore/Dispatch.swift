@@ -61,7 +61,7 @@ public struct SafariTools: ToolHandler {
                 .annotations.readOnlyHint == false
             let (seconds, attoseconds) = deadline.components
             let timeout =
-                parameters.name == ToolCatalog.emailContentsName
+                parameters.name == ToolCatalog.sendTabContentsName
                 ? ToolError.mailMayHaveBeenSent(number: nil, detail: nil)
                 : ToolError.timedOut(seconds: Int(seconds) + (attoseconds > 0 ? 1 : 0), changes: writes)
             return failure(timeout, tool: parameters.name, since: started, objects: subject.objects)
@@ -97,7 +97,7 @@ public struct SafariTools: ToolHandler {
         case ToolCatalog.tabCloseName: return try await closeTab(arguments)
         case ToolCatalog.doJavaScriptName: return try await doJavaScript(arguments)
         case ToolCatalog.searchTheWebName: return try await searchTheWeb(arguments)
-        case ToolCatalog.emailContentsName: return try await emailContents(arguments)
+        case ToolCatalog.sendTabContentsName: return try await sendTabContents(arguments)
         case ToolCatalog.showBookmarksName: return try await showBookmarks()
         case ToolCatalog.readingListAddName: return try await addReadingListItem(arguments)
         case ToolCatalog.printDocumentName: return try await printDocument(arguments)
@@ -278,7 +278,8 @@ public struct SafariTools: ToolHandler {
         let loading = url.map { ", loading \(ToolStandard.echo($0))" } ?? ""
         return ToolReply(
             format.tabReceipt(
-                "Created \(described(tab)) at position \(tab.id.index) of window \(tab.id.windowID)\(loading).", tab),
+                "Created \(described(tab)) at position \(tab.id.index) of window \(tab.id.windowID)\(loading).", tab,
+                notices: url.map { [Notice.loading(requested: $0)] } ?? []),
             objects: [object(tab)])
     }
 
@@ -288,7 +289,9 @@ public struct SafariTools: ToolHandler {
         let window = try await store.createDocument(url: url)
         let loading = url.map { ", loading \(ToolStandard.echo($0))" } ?? ""
         return ToolReply(
-            format.windowReceipt("Created \(described(window))\(loading).", window),
+            format.windowReceipt(
+                "Created \(described(window))\(loading).", window,
+                notices: url.map { [Notice.loading(requested: $0)] } ?? []),
             objects: [object(window)])
     }
 
@@ -302,7 +305,7 @@ public struct SafariTools: ToolHandler {
         return ToolReply(
             format.tabReceipt(
                 "Navigated \(described(left)) to \(ToolStandard.echo(url)); it now shows \(described(arrived)).",
-                arrived),
+                arrived, notices: [Notice.loading(requested: url)]),
             objects: [object(arrived)])
     }
 
@@ -365,7 +368,7 @@ public struct SafariTools: ToolHandler {
             objects: live.map { [object($0)] } ?? [], count: 1)
     }
 
-    private func emailContents(_ arguments: Arguments) async throws -> ToolReply {
+    private func sendTabContents(_ arguments: Arguments) async throws -> ToolReply {
         let id = try arguments.tabID()
         let expected = try arguments.expectedName()
         try requireConfirmation(try arguments.bool("confirm"), for: .emailContents)
@@ -402,7 +405,7 @@ public struct SafariTools: ToolHandler {
         ]
         return ToolReply(
             format.receipt(
-                "Saved \(ToolStandard.echo(url)) to the Reading List\(title.map { " as '\(ToolStandard.echo($0))'" } ?? "").",
+                "Saved \(ToolStandard.echo(url)) to the Reading List\(title.map { " as '\(ToolStandard.echo($0))'" } ?? ""). Safari cannot show the Reading List, so adding the same address again saves it twice.",
                 result, notices: fields.shownCutNotices()),
             objects: [TouchedObject(name: title ?? host, identifier: host)])
     }
